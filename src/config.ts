@@ -13,7 +13,7 @@ export const site = {
   replyTime: '1–2',
   spanishLevel: '', // empty = Spanish not mentioned; e.g. 'and Spanish (B1)' to add it back
   hostingProvider: 'GitHub Pages (GitHub, Inc., USA)',
-  emailProvider: 'Google Workspace (Google)',
+  emailProvider: 'Cloudflare Email Routing (forwarding) and Gmail (Google)',
   // false hides the projects section, nav link and /projects/ pages until there are real ones.
   showProjects: false,
   activity: 'Software architecture, AI and automation consulting',

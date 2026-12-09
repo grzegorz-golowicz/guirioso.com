@@ -174,7 +174,7 @@ export default {
     'Emails that do not lead to a project are deleted within 12 months. Data linked to a contract is kept while the relationship lasts and afterwards for as long as tax and commercial law require (generally up to 6 years).',
   'legal.privacy.recipients.h': 'Who else sees it',
   'legal.privacy.recipients':
-    'Your data is not sold or shared for marketing. Service providers acting on my behalf process it only as needed: email by {emailProvider} and website hosting by {hostingProvider}, which may keep standard server logs (such as IP address and request time) for security. Where a provider is outside the European Economic Area, transfers rely on an adequacy decision or standard contractual clauses. Data may also be given to the tax authorities when the law requires it.',
+    'Your data is not sold or shared for marketing. Service providers acting on my behalf process it only as needed: email by {emailProvider}; website hosting by {hostingProvider}, which may keep standard server logs (such as IP address and request time) for security. Where a provider is outside the European Economic Area, transfers rely on an adequacy decision or standard contractual clauses. Data may also be given to the tax authorities when the law requires it.',
   'legal.privacy.rights.h': 'Your rights',
   'legal.privacy.rights':
     'You can ask for access to, correction or deletion of your data, restriction of or objection to its processing, and data portability, by writing to {email}. If you think your data has been handled wrongly, you can complain to the Spanish Data Protection Agency (AEPD, www.aepd.es).',
