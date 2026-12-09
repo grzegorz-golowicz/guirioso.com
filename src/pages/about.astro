@@ -1,0 +1,189 @@
+---
+import Base from '../layouts/Base.astro';
+import BearMark from '../components/BearMark.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { useTranslations, type UiKey } from '../i18n';
+
+const t = useTranslations();
+const fit: UiKey[] = ['about.fit.1', 'about.fit.2', 'about.fit.3'];
+const notFit: UiKey[] = ['about.notfit.1', 'about.notfit.2'];
+const themes = ['architecture', 'cloud', 'payments', 'realtime', 'leadership', 'industries'];
+---
+
+<Base title={`${t('about.title')} — Guirioso`} description={t('about.description')}>
+  <div class="wrap page">
+    <p class="command mono"><span aria-hidden="true">$ </span>{t('about.command')}</p>
+    <h1>{t('about.title')}</h1>
+
+    <section aria-labelledby="bio">
+      <SectionHeading id="bio" text={t('about.bio.heading')} />
+      <div class="text">
+        <p>{t('about.bio.1')}</p>
+        <p>{t('about.bio.2')}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="name">
+      <SectionHeading id="name" text={t('about.name.heading')} />
+      <div class="name">
+        <BearMark size={120} />
+        <div class="text">
+          <p>{t('about.name.intro')}</p>
+          <dl>
+            <div>
+              <dt class="mono">guiri</dt>
+              <dd>{t('about.name.guiri')}</dd>
+            </div>
+            <div>
+              <dt class="mono"><span class="oso">oso</span></dt>
+              <dd>{t('about.name.oso')}</dd>
+            </div>
+            <div>
+              <dt class="mono">curioso</dt>
+              <dd>{t('about.name.curioso')}</dd>
+            </div>
+          </dl>
+          <p>{t('about.name.logo')}</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="experience">
+      <SectionHeading id="experience" text={t('about.experience.heading')} />
+      <div class="text">
+        <p>{t('about.experience.intro')}</p>
+        <dl>
+          {
+            themes.map((theme) => (
+              <div>
+                <dt class="mono">{t(`about.experience.${theme}.term` as UiKey)}</dt>
+                <dd>{t(`about.experience.${theme}.body` as UiKey)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="stack mono">
+          <span class="label">{t('projects.stack')}</span>
+          {t('about.experience.stack')}
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="fit">
+      <SectionHeading id="fit" text={t('about.fit.heading')} />
+      <ul class="text plain">
+        {fit.map((key) => <li>{t(key)}</li>)}
+      </ul>
+    </section>
+
+    <section aria-labelledby="notfit">
+      <SectionHeading id="notfit" text={t('about.notfit.heading')} />
+      <ul class="text plain">
+        {notFit.map((key) => <li>{t(key)}</li>)}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(3rem, 9vw, 5rem);
+  }
+
+  .command {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .command span,
+  .oso {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2rem, 7vw, 3rem);
+  }
+
+  section {
+    padding-top: clamp(3rem, 8vw, 4.5rem);
+    scroll-margin-top: 1rem;
+  }
+
+  .text {
+    max-width: var(--col-text);
+  }
+
+  .text > * + * {
+    margin-top: 1.25rem;
+  }
+
+  section p {
+    color: var(--muted);
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem 2rem;
+  }
+
+  .name .text {
+    flex: 1 1 20rem;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--border);
+  }
+
+  dt {
+    color: var(--text);
+    font-size: var(--text-small);
+    padding-top: 0.2rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  @media (min-width: 36rem) {
+    dl div {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  .stack {
+    margin-top: 1.5rem;
+    font-size: var(--text-small);
+  }
+
+  .stack .label {
+    margin-right: 0.75rem;
+    color: var(--accent);
+  }
+
+  .plain {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--muted);
+  }
+
+  .plain li + li {
+    margin-top: 0.6rem;
+  }
+
+  .plain li::marker {
+    color: var(--accent);
+  }
+</style>

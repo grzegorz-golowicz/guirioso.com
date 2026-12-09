@@ -1,0 +1,170 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, isPlaceholder } from '../config';
+import { useTranslations, type UiKey } from '../i18n';
+
+const t = useTranslations();
+const updated = '2026-12-09';
+
+// Fills {key} slots in a string with values from src/config.ts.
+const fill = (text: string) =>
+  text.replace(/\{(\w+)\}/g, (match, key) => (key in site ? String(site[key as keyof typeof site]) : match));
+const tx = (key: UiKey) => fill(t(key));
+
+const owner: [UiKey, string][] = [
+  ['legal.aviso.name', site.fullName],
+  ['legal.aviso.status', t('legal.aviso.statusValue')],
+  ['legal.aviso.nie', site.nie],
+  ['legal.aviso.address', site.address],
+  ['legal.aviso.email', site.email],
+  ['legal.aviso.activity', site.activity],
+].filter(([, value]) => value.trim() !== '');
+const aviso: UiKey[] = ['legal.aviso.1', 'legal.aviso.2', 'legal.aviso.3', 'legal.aviso.4'];
+const privacy: [UiKey, UiKey][] = [
+  ['legal.privacy.controller.h', 'legal.privacy.controller'],
+  ['legal.privacy.data.h', 'legal.privacy.data'],
+  ['legal.privacy.basis.h', 'legal.privacy.basis'],
+  ['legal.privacy.retention.h', 'legal.privacy.retention'],
+  ['legal.privacy.recipients.h', 'legal.privacy.recipients'],
+  ['legal.privacy.rights.h', 'legal.privacy.rights'],
+];
+const cookies: UiKey[] = ['legal.cookies.1', 'legal.cookies.2'];
+const hasPlaceholders = Object.values(site).some((v) => typeof v === 'string' && isPlaceholder(v));
+---
+
+<Base title={`${t('legal.title')} — Guirioso`} description={t('legal.description')} noindex>
+  <div class="wrap page">
+    <p class="command mono"><span aria-hidden="true">$ </span>{t('legal.command')}</p>
+    <h1>{t('legal.title')}</h1>
+    {hasPlaceholders && <p class="review mono">{t('legal.review')}</p>}
+
+    <section aria-labelledby="aviso-legal">
+      <h2 id="aviso-legal">{t('legal.aviso.heading')}</h2>
+      <p>{tx('legal.aviso.intro')}</p>
+      <dl class="mono">
+        {
+          owner.map(([key, value]) => (
+            <div>
+              <dt>{t(key)}</dt>
+              <dd>
+                {key === 'legal.aviso.email' && !isPlaceholder(value) ? (
+                  <a href={`mailto:${value}`}>{value}</a>
+                ) : (
+                  value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      {aviso.map((key) => <p>{tx(key)}</p>)}
+    </section>
+
+    <section aria-labelledby="privacy">
+      <h2 id="privacy">{t('legal.privacy.heading')}</h2>
+      <p>{t('legal.privacy.intro')}</p>
+      {
+        privacy.map(([heading, body]) => (
+          <>
+            <h3>{t(heading)}</h3>
+            <p>{tx(body)}</p>
+          </>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="cookies">
+      <h2 id="cookies">{t('legal.cookies.heading')}</h2>
+      {cookies.map((key) => <p>{tx(key)}</p>)}
+    </section>
+
+    <p class="updated mono">{t('legal.updated')}: <time datetime={updated}>{updated}</time></p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(3rem, 9vw, 5rem);
+  }
+
+  .command {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .command span {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2rem, 7vw, 3rem);
+  }
+
+  .review {
+    max-width: var(--col-text);
+    margin-top: 1.5rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--accent);
+    font-size: var(--text-small);
+  }
+
+  section {
+    max-width: var(--col-text);
+    padding-top: 3rem;
+    scroll-margin-top: 1rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  section p {
+    color: var(--muted);
+  }
+
+  section p + p,
+  dl + p {
+    margin-top: 1rem;
+  }
+
+  h3 {
+    margin-top: 1.75rem;
+    margin-bottom: 0.4rem;
+    font-size: 1.05rem;
+  }
+
+  .updated {
+    margin-top: 3rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  dl {
+    margin: 1.25rem 0 0;
+    font-size: var(--text-small);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  dl div:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+</style>

@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { getProjects } from '../../lib/projects';
+import { useTranslations } from '../../i18n';
+import { site } from '../../config';
+
+if (!site.showProjects) return Astro.redirect('/');
+
+const t = useTranslations();
+const projects = await getProjects();
+---
+
+<Base title={`${t('projects.title')} — Guirioso`} description={t('projects.description')}>
+  <section class="wrap page">
+    <p class="command mono"><span aria-hidden="true">$ </span>{t('projects.all')}</p>
+    <h1>{t('projects.title')}</h1>
+    <p class="intro">{t('projects.intro')}</p>
+    <ProjectList projects={projects} />
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(3rem, 9vw, 5rem);
+  }
+
+  .command {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .command span {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2rem, 7vw, 3rem);
+  }
+
+  .intro {
+    margin: 1rem 0 2rem;
+    color: var(--muted);
+  }
+</style>

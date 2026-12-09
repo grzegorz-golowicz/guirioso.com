@@ -1,0 +1,101 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { site, isPlaceholder } from '../config';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const links = [
+  { label: t('contact.email'), value: site.email, href: `mailto:${site.email}` },
+  { label: t('contact.linkedin'), value: site.linkedin, href: site.linkedin },
+  { label: t('contact.github'), value: site.github, href: site.github },
+].filter((link) => link.value.trim() !== '');
+---
+
+<section class="contact wrap" aria-labelledby="contact">
+  <SectionHeading id="contact" text={t('contact.heading')} />
+
+  <p class="command mono">
+    <span class="ps" aria-hidden="true">$</span> echo "hello" | mail {site.email}
+  </p>
+
+  <p class="body">
+    {t('contact.body')}{' '}
+    <span class:list={['mono', { placeholder: isPlaceholder(site.replyTime) }]}>{site.replyTime}</span>{' '}
+    {t('contact.bodyUnit')}
+  </p>
+
+  <ul class="links mono">
+    {
+      links.map((link) => (
+        <li>
+          <span class="label">{link.label}</span>
+          {isPlaceholder(link.value) ? (
+            <span class="placeholder">{link.value}</span>
+          ) : (
+            <a href={link.href}>{link.value.replace(/^mailto:|^https?:\/\//, '')}</a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .contact {
+    padding-top: var(--space-section);
+    scroll-margin-top: 1rem;
+  }
+
+  .command {
+    max-width: var(--col-text);
+    padding: 0.9rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+    font-size: var(--text-small);
+  }
+
+  .ps {
+    color: var(--accent);
+  }
+
+  .body {
+    max-width: var(--col-text);
+    margin-top: 1.25rem;
+    color: var(--muted);
+  }
+
+  .links {
+    max-width: var(--col-text);
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+  }
+
+  .links li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1rem;
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .links li:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .label {
+    min-width: 6rem;
+    color: var(--muted);
+  }
+
+  .placeholder {
+    color: var(--muted);
+  }
+</style>

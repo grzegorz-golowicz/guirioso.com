@@ -1,0 +1,171 @@
+---
+import BearMark from './BearMark.astro';
+import { site } from '../config';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="hero wrap">
+  <BearMark size={112} />
+
+  <div class="terminal mono" aria-hidden="true">
+    <p class="line"><span class="ps">$</span> <span class="typed">whoami</span></p>
+    <p class="line out">guiri<span class="oso">oso</span><span class="cursor"></span></p>
+  </div>
+
+  <h1>{t('hero.title')}</h1>
+  <p class="intro">{t('hero.intro')}</p>
+
+  <p class="actions mono">
+    <a class="cta" href={`${localizePath(lang, '/')}#contact`}>
+      <span aria-hidden="true">[ </span>{t('hero.cta')}<span aria-hidden="true"> ]</span>
+    </a>
+    {
+      site.showProjects ? (
+        <a class="secondary" href={localizePath(lang, '/projects/')}>
+          <span aria-hidden="true">&gt; </span>{t('hero.projects')}
+        </a>
+      ) : (
+        <a class="secondary" href={localizePath(lang, '/about/')}>
+          <span aria-hidden="true">&gt; </span>{t('hero.about')}
+        </a>
+      )
+    }
+  </p>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 11vw, 7rem) 0;
+  }
+
+  .terminal {
+    margin-top: 2rem;
+    font-size: var(--text-base);
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 0.6ch;
+  }
+
+  .ps {
+    color: var(--accent);
+  }
+
+  /* "whoami" is typed out one character at a time. */
+  .typed {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 0;
+    animation: type 0.6s steps(6, end) 0.3s forwards;
+  }
+
+  .out {
+    opacity: 0;
+    animation: appear 0.15s ease-out 1.05s forwards;
+  }
+
+  .oso {
+    color: var(--accent);
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.15em;
+    margin-left: 0.15em;
+    background: var(--accent);
+    animation: blink 1.1s steps(1, end) 1.05s infinite;
+  }
+
+  h1 {
+    max-width: 14ch;
+    margin-top: 1.5rem;
+    font-size: clamp(2.5rem, 9vw, 4.5rem);
+  }
+
+  .intro {
+    max-width: var(--col-text);
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2.25rem;
+  }
+
+  .cta {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .cta span,
+  .secondary span {
+    color: var(--accent);
+  }
+
+  .cta:hover {
+    background: var(--surface);
+  }
+
+  .secondary {
+    color: var(--muted);
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+
+  .secondary:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+
+  @keyframes type {
+    to {
+      width: 6ch;
+    }
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .typed {
+      width: 6ch;
+    }
+
+    .out {
+      opacity: 1;
+    }
+
+    .cursor {
+      animation: none;
+    }
+  }
+</style>

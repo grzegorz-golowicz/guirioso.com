@@ -1,0 +1,39 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ProjectList from './ProjectList.astro';
+import { getProjects } from '../lib/projects';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const latest = (await getProjects()).slice(0, 3);
+---
+
+<section class="selected wrap" aria-labelledby="projects">
+  <SectionHeading id="projects" text={t('projects.heading')} prefix=">" />
+  <ProjectList projects={latest} lang={lang} />
+  <p class="more mono">
+    <a href={localizePath(lang, '/projects/')}>
+      <span aria-hidden="true">&gt; </span>{t('projects.all')}
+    </a>
+  </p>
+</section>
+
+<style>
+  .selected {
+    padding-top: var(--space-section);
+    scroll-margin-top: 1rem;
+  }
+
+  .more {
+    margin-top: 1.5rem;
+    font-size: var(--text-small);
+  }
+
+  .more span {
+    color: var(--accent);
+  }
+</style>

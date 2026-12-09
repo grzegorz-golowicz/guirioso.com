@@ -1,0 +1,118 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { useTranslations, type Lang, type UiKey } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const services: { key: string; main?: boolean }[] = [
+  { key: 'architecture' },
+  { key: 'ai', main: true },
+  { key: 'automation' },
+  { key: 'process' },
+  { key: 'iot' },
+];
+---
+
+<section class="services wrap" aria-labelledby="services">
+  <SectionHeading id="services" text={t('services.heading')} />
+
+  <ol class="list">
+    {
+      services.map((service, i) => (
+        <li class="item">
+          <span class="index mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="head">
+            <h3>{t(`services.${service.key}.title` as UiKey)}</h3>
+            {service.main && (
+              <span class="tag mono">
+                <span aria-hidden="true">{'{ '}</span>
+                {t('services.mainFocus')}
+                <span aria-hidden="true">{' }'}</span>
+              </span>
+            )}
+          </div>
+          <p class="body">{t(`services.${service.key}.body` as UiKey)}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .services {
+    padding-top: var(--space-section);
+    scroll-margin-top: 1rem;
+  }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.4rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .item:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .index {
+    padding-top: 0.2rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.85rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  .tag {
+    color: var(--muted);
+    font-size: var(--text-meta);
+    white-space: nowrap;
+  }
+
+  .tag span[aria-hidden] {
+    color: var(--accent);
+  }
+
+  .body {
+    grid-column: 2;
+    max-width: var(--col-text);
+    color: var(--muted);
+  }
+
+  @media (min-width: 52rem) {
+    .item {
+      grid-template-columns: 2.25rem minmax(0, 19rem) minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .head {
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .body {
+      grid-column: 3;
+    }
+  }
+</style>

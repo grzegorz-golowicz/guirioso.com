@@ -1,0 +1,28 @@
+---
+// Section heading written as a mono comment or command, e.g. "// services" or "> ls projects/".
+interface Props {
+  id?: string;
+  text: string;
+  prefix?: string;
+}
+const { id, text, prefix = '//' } = Astro.props;
+---
+
+<h2 class="section-heading mono" id={id}>
+  <span class="prefix" aria-hidden="true">{prefix}</span>
+  {text}
+</h2>
+
+<style>
+  .section-heading {
+    font-size: var(--text-base);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .prefix {
+    color: var(--accent);
+  }
+</style>

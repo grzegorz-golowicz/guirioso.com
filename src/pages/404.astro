@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import BearMark from '../components/BearMark.astro';
+import { useTranslations } from '../i18n';
+
+const t = useTranslations();
+---
+
+<Base title={`${t('notfound.title')} — Guirioso`}>
+  <div class="wrap page">
+    <BearMark size={112} />
+    <p class="mono line"><span class="ps" aria-hidden="true">$ </span>{t('notfound.command')}</p>
+    <h1 class="mono">{t('notfound.error')}</h1>
+    <p class="hint">
+      {t('notfound.hint')}{' '}
+      <a class="mono" href="/">{t('notfound.home')}</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(3.5rem, 11vw, 7rem);
+  }
+
+  .line {
+    margin-top: 2rem;
+  }
+
+  .ps {
+    color: var(--accent);
+  }
+
+  h1 {
+    margin-top: 0.5rem;
+    font-size: clamp(1.15rem, 4.5vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hint {
+    margin-top: 1.5rem;
+    color: var(--muted);
+  }
+</style>

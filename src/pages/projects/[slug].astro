@@ -1,0 +1,136 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Prose from '../../components/Prose.astro';
+import Tag from '../../components/Tag.astro';
+import { isoDate } from '../../lib/dates';
+import { getProjects } from '../../lib/projects';
+import { useTranslations } from '../../i18n';
+import { site } from '../../config';
+
+export async function getStaticPaths() {
+  if (!site.showProjects) return [];
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, date, summary, tags, stack, cover, links, placeholder } = project.data;
+const { Content } = await render(project);
+const t = useTranslations();
+---
+
+<Base title={`${title} — Guirioso`} description={summary}>
+  <article class="wrap page">
+    <p class="back mono">
+      <a href="/projects/"><span aria-hidden="true">$ </span>{t('projects.back')}</a>
+    </p>
+
+    <h1>{title}</h1>
+
+    <p class="meta mono">
+      <time datetime={isoDate(date)}>{isoDate(date)}</time>
+      {placeholder && <Tag>{t('projects.placeholder')}</Tag>}
+      {tags.map((tag) => <Tag>{tag}</Tag>)}
+    </p>
+
+    <p class="summary">{summary}</p>
+
+    {
+      stack.length > 0 && (
+        <p class="facts mono">
+          <span class="label">{t('projects.stack')}</span>
+          {stack.join(' · ')}
+        </p>
+      )
+    }
+
+    {
+      links.length > 0 && (
+        <p class="facts mono">
+          <span class="label">{t('projects.links')}</span>
+          {links.map((link) => (
+            <a href={link.url}>{link.label}</a>
+          ))}
+        </p>
+      )
+    }
+
+    {cover && <img class="cover" src={cover} alt="" />}
+
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+</Base>
+
+<style>
+  .page {
+    padding-top: clamp(3rem, 9vw, 5rem);
+  }
+
+  .back {
+    font-size: var(--text-small);
+  }
+
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    color: var(--text);
+  }
+
+  .back span {
+    color: var(--accent);
+  }
+
+  h1 {
+    max-width: var(--col-text);
+    margin-top: 1.5rem;
+    font-size: clamp(1.75rem, 6vw, 2.75rem);
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .summary {
+    max-width: var(--col-text);
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    max-width: var(--col-text);
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  .label {
+    color: var(--accent);
+  }
+
+  .cover {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-top: 2rem;
+    border: 1px solid var(--border);
+  }
+
+  .prose {
+    margin-top: 2.5rem;
+  }
+</style>

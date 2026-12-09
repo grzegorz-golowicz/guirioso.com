@@ -1,0 +1,82 @@
+---
+import BearMark from './BearMark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../config';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const home = localizePath(lang, '/');
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={home} aria-label={t('a11y.home')}>
+      <BearMark size={44} />
+      <span class="wordmark" aria-hidden="true">guiri<span class="oso">oso</span></span>
+    </a>
+    <nav class="nav mono" aria-label={t('a11y.nav')}>
+      <a href={`${home}#services`}>{t('nav.services')}</a>
+      {site.showProjects && <a href={localizePath(lang, '/projects/')}>{t('nav.projects')}</a>}
+      <a href={localizePath(lang, '/about/')}>{t('nav.about')}</a>
+      <a href={`${home}#contact`}>{t('nav.contact')}</a>
+      <ThemeToggle lang={lang} />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+    padding-block: 0.75rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+
+  .wordmark {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+
+  .oso {
+    color: var(--accent);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: var(--text-small);
+  }
+
+  .nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding-block: 0.25rem;
+  }
+
+  .nav a:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+</style>

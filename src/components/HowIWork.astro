@@ -1,0 +1,70 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { site, isPlaceholder } from '../config';
+import { useTranslations, type Lang, type UiKey } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const items = ['direct', 'steps', 'honest', 'nohype', 'remote'];
+---
+
+<section class="how wrap" aria-labelledby="how">
+  <SectionHeading id="how" text={t('how.heading')} />
+
+  <ul class="list">
+    {
+      items.map((item) => (
+        <li>
+          <strong>{t(`how.${item}.title` as UiKey)}</strong>{' '}
+          {t(`how.${item}.body` as UiKey)}
+          {item === 'remote' && !site.spanishLevel && <> {t('how.languagesShort')}</>}
+          {item === 'remote' && site.spanishLevel && (
+            <>
+              {t('how.languages')}{' '}
+              <span class:list={['mono', { placeholder: isPlaceholder(site.spanishLevel) }]}>
+                {site.spanishLevel}
+              </span>.
+            </>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .how {
+    padding-top: var(--space-section);
+    scroll-margin-top: 1rem;
+  }
+
+  .list {
+    max-width: var(--col-text);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+  }
+
+  li + li {
+    margin-top: 1.25rem;
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 700;
+    margin-right: 0.35em;
+  }
+
+  .placeholder {
+    font-size: var(--text-small);
+  }
+</style>

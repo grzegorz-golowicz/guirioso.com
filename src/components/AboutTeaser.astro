@@ -1,0 +1,60 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="about wrap" aria-labelledby="about">
+  <SectionHeading id="about" text={t('about.heading')} />
+  <div class="text">
+    <p>{t('about.teaser.1')}</p>
+    <p>{t('about.teaser.2')}</p>
+    <p class="mono more">
+      <a href={localizePath(lang, '/about/')}>
+        <span aria-hidden="true">[ </span>{t('about.more')}<span aria-hidden="true"> ]</span>
+      </a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-top: var(--space-section);
+    scroll-margin-top: 1rem;
+  }
+
+  .text {
+    max-width: var(--col-text);
+  }
+
+  .text p + p {
+    margin-top: 1.25rem;
+  }
+
+  .text p:not(.more) {
+    color: var(--muted);
+  }
+
+  .more {
+    font-size: var(--text-small);
+  }
+
+  .more a {
+    text-decoration: none;
+  }
+
+  .more a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+
+  .more span {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tag from './Tag.astro';
+import { isoDate } from '../lib/dates';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  lang?: Lang;
+}
+const { projects, lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{
+  projects.length === 0 ? (
+    <p class="empty mono">{t('projects.empty')}</p>
+  ) : (
+    <div class="listing">
+      <p class="total mono">{t('projects.total')} {projects.length}</p>
+      <ul>
+        {projects.map((project) => (
+          <li class="row">
+            <time class="mono" datetime={isoDate(project.data.date)}>
+              {isoDate(project.data.date)}
+            </time>
+            <a class="name mono" href={localizePath(lang, `/projects/${project.id}/`)}>
+              {project.data.title}
+            </a>
+            <span class="tags">
+              {project.data.placeholder && <Tag>{t('projects.placeholder')}</Tag>}
+              {project.data.tags.map((tag) => (
+                <Tag>{tag}</Tag>
+              ))}
+            </span>
+            <p class="summary">{project.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+  .total,
+  .empty {
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem 1.25rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .row:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  time {
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.75rem;
+  }
+
+  .summary {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  @media (min-width: 52rem) {
+    .row {
+      grid-template-columns: 7rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+
+    .tags {
+      justify-content: flex-end;
+    }
+
+    .summary {
+      grid-column: 2 / -1;
+    }
+  }
+</style>

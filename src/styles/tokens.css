@@ -1,0 +1,51 @@
+/* Guirioso design tokens. This is the one place to change colors, type and spacing.
+   Dark is the default; light applies when the system prefers it or the toggle sets it. */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #2b1d14;
+  --surface: #36261b;
+  --text: #f5efe6;
+  --muted: #cfc4b6;
+  --accent: #f08a3e;
+  --border: rgba(245, 239, 230, 0.12);
+
+  --font-sans: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --text-base: 1.125rem; /* 18px */
+  --text-small: 0.875rem;
+  --text-meta: 0.8125rem;
+  --leading: 1.65;
+
+  --col-text: 45rem; /* ~720px reading column */
+  --col-wide: 65rem; /* outer page width */
+  --gutter: 1.25rem;
+
+  --space-section: clamp(4rem, 10vw, 7rem);
+}
+
+/* Light values, declared twice on purpose: once for the system preference,
+   once for the explicit toggle. Keep the two blocks identical. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --bg: #fbf8f4;
+    --surface: #f3eee7;
+    --text: #2b1d14;
+    --muted: #6b6258;
+    --accent: #d2601a;
+    --border: rgba(43, 29, 20, 0.12);
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbf8f4;
+  --surface: #f3eee7;
+  --text: #2b1d14;
+  --muted: #6b6258;
+  --accent: #d2601a;
+  --border: rgba(43, 29, 20, 0.12);
+}

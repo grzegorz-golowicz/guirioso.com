@@ -1,0 +1,75 @@
+---
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<button
+  type="button"
+  class="theme-toggle mono"
+  data-theme-toggle
+  data-label-to-light={t('theme.toLight')}
+  data-label-to-dark={t('theme.toDark')}
+  data-text-light={t('theme.light')}
+  data-text-dark={t('theme.dark')}
+  aria-label={t('theme.toLight')}
+>
+  <span aria-hidden="true">[ </span><span data-theme-toggle-text>{t('theme.light')}</span><span aria-hidden="true"> ]</span>
+</button>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const button = document.querySelector('[data-theme-toggle]');
+    if (!button) return;
+    const text = button.querySelector('[data-theme-toggle-text]');
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+
+    const current = () => root.dataset.theme || (media.matches ? 'light' : 'dark');
+
+    const render = () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      text.textContent = next === 'light' ? button.dataset.textLight : button.dataset.textDark;
+      button.setAttribute(
+        'aria-label',
+        next === 'light' ? button.dataset.labelToLight : button.dataset.labelToDark,
+      );
+    };
+
+    button.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {}
+      render();
+    });
+
+    media.addEventListener('change', render);
+    render();
+  })();
+</script>
+
+<style>
+  .theme-toggle {
+    padding: 0.25rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: var(--text-small);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .theme-toggle:hover {
+    color: var(--text);
+  }
+
+  .theme-toggle span[aria-hidden] {
+    color: var(--accent);
+  }
+</style>

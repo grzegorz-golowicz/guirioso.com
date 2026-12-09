@@ -1,0 +1,17 @@
+---
+// A mono tag wrapped in curly braces, e.g. { ai }.
+---
+
+<span class="tag mono"><span class="brace" aria-hidden="true">{'{ '}</span><slot /><span class="brace" aria-hidden="true">{' }'}</span></span>
+
+<style>
+  .tag {
+    color: var(--muted);
+    font-size: var(--text-meta);
+    white-space: nowrap;
+  }
+
+  .brace {
+    color: var(--accent);
+  }
+</style>

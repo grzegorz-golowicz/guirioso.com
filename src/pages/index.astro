@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Services from '../components/Services.astro';
+import HowIWork from '../components/HowIWork.astro';
+import SelectedProjects from '../components/SelectedProjects.astro';
+import AboutTeaser from '../components/AboutTeaser.astro';
+import Contact from '../components/Contact.astro';
+import { site } from '../config';
+---
+
+<Base>
+  <Hero />
+  <Services />
+  <HowIWork />
+  {site.showProjects && <SelectedProjects />}
+  <AboutTeaser />
+  <Contact />
+</Base>

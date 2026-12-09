@@ -1,0 +1,175 @@
+---
+// Easter egg: press "?" (or the [ ? ] button in the footer) to open a tiny terminal.
+// This is the only script on the site besides the theme toggle.
+import { site } from '../config';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const messages = {
+  welcome: t('egg.welcome'),
+  help: t('egg.help'),
+  whoami: t('egg.whoami'),
+  ls: site.showProjects ? t('egg.ls') : t('egg.ls').replace(/\s*projects\/\s*/, '  '),
+  unknown: t('egg.unknown'),
+};
+---
+
+<dialog class="egg-terminal mono" data-egg aria-label={t('egg.title')} data-messages={JSON.stringify(messages)}>
+  <div class="titlebar">
+    <span>{t('egg.title')}</span>
+    <button type="button" data-egg-close aria-label={t('egg.close')}>
+      <span aria-hidden="true">[ x ]</span>
+    </button>
+  </div>
+  <pre class="output" data-egg-output aria-live="polite"></pre>
+  <form class="prompt" data-egg-form>
+    <span class="ps" aria-hidden="true">$</span>
+    <input
+      type="text"
+      data-egg-input
+      aria-label={t('egg.input')}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+  </form>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.querySelector('[data-egg]');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    const output = dialog.querySelector('[data-egg-output]');
+    const form = dialog.querySelector('[data-egg-form]');
+    const input = dialog.querySelector('[data-egg-input]');
+    const messages = JSON.parse(dialog.dataset.messages);
+
+    const bear = [
+      '    {  •ᴥ•  }',
+      '   /|       |\\',
+      '    |  oso  |',
+      '    (_/   \\_)',
+    ].join('\n');
+
+    const print = (text) => {
+      output.textContent += text + '\n';
+      output.scrollTop = output.scrollHeight;
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      output.textContent = '';
+      print(messages.welcome);
+      dialog.showModal();
+      input.focus();
+    };
+
+    const run = (raw) => {
+      const command = raw.trim().toLowerCase();
+      print('$ ' + raw);
+      if (command === '') return;
+      if (command === 'help' || command === '?') print(messages.help);
+      else if (command === 'whoami') print(messages.whoami);
+      else if (command === 'bear' || command === 'oso') print(bear);
+      else if (command === 'ls') print(messages.ls);
+      else if (command === 'clear') output.textContent = '';
+      else if (command === 'exit') dialog.close();
+      else print('bash: ' + command.split(' ')[0] + ': ' + messages.unknown);
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      run(input.value);
+      input.value = '';
+    });
+
+    document.querySelectorAll('[data-egg-open]').forEach((button) => {
+      button.addEventListener('click', open);
+    });
+
+    dialog.querySelector('[data-egg-close]').addEventListener('click', () => dialog.close());
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== '?' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      const typing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if (typing) return;
+      event.preventDefault();
+      open();
+    });
+  })();
+</script>
+
+<style>
+  .egg-terminal {
+    width: min(34rem, calc(100vw - 2rem));
+    padding: 0;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: var(--text-small);
+  }
+
+  .egg-terminal::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .titlebar button {
+    padding: 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .output {
+    height: 14rem;
+    margin: 0;
+    padding: 0.75rem;
+    overflow: auto;
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.6ch;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .ps {
+    color: var(--accent);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+  }
+</style>

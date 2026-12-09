@@ -1,0 +1,61 @@
+---
+import BearMark from './BearMark.astro';
+import { site } from '../config';
+import { localizePath, useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer class="site-footer">
+  <div class="wrap row mono">
+    <BearMark size={40} />
+    <p>
+      {site.name} · {site.fullName} · {t('footer.location')} ·{' '}
+      <a href={localizePath(lang, '/legal/')}>{t('footer.legal')}</a>{' · '}
+      <a href={localizePath(lang, '/legal/#privacy')}>{t('footer.privacy')}</a>{' · '}
+      <a href={localizePath(lang, '/legal/#cookies')}>{t('footer.cookies')}</a>
+    </p>
+    <button type="button" class="egg mono" data-egg-open aria-label={t('footer.help')}>
+      <span aria-hidden="true">[ </span>?<span aria-hidden="true"> ]</span>
+    </button>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    margin-top: var(--space-section);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-block: 2rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .egg {
+    margin-left: auto;
+    padding: 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .egg:hover {
+    color: var(--text);
+  }
+
+  .egg span[aria-hidden] {
+    color: var(--accent);
+  }
+</style>
