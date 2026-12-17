@@ -20,7 +20,7 @@ export default {
 
   'hero.title': 'Big experience for small teams.',
   'hero.intro':
-    "I'm Greg, a tech guy and software architect with 20+ years of building, designing and migrating systems. Now I help small businesses and teams use AI, automation and good architecture, without the corporate overhead.",
+    "I'm Greg, a tech guy and software architect with 20+ years of building, designing and migrating systems. Now I help small businesses and teams find solutions that make sense: good architecture, automation, and AI where it actually helps. All without the corporate overhead.",
   'hero.cta': "Let's talk",
   'hero.projects': 'ls projects/',
   'hero.about': 'cat about.md',
