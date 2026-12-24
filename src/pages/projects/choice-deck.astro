@@ -1,0 +1,1397 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import Tag from '../../components/Tag.astro';
+import { useTranslations } from '../../i18n';
+
+const t = useTranslations();
+
+const tags = ['web-app', 'automation', 'quoting'];
+const stack = ['Laravel 12', 'Livewire 3', 'Alpine.js', 'Tailwind CSS 3', 'MySQL 8'];
+
+const screenshots = [
+  {
+    id: 'customer',
+    num: '01',
+    label: 'customer selection view',
+    route: '/s/{token}',
+    src: '/images/choice-deck/customer-selection.webp',
+    width: 1440,
+    height: 1020,
+    alt: 'Choice Deck customer-facing selection page showing Surface Ceiling Spotlights with Manude Twin Track Spot selected, image slider controls, discount pricing with VAT, opt-out card, and live bottom total bar.',
+    caption:
+      'What the customer sees via a unique link — no login required. Curated options with multi-image sliders, clear ex/inc-VAT pricing, explicit opt-out, per-item comments, and a live sticky total bar.',
+    featured: true,
+  },
+  {
+    id: 'builder',
+    num: '02',
+    label: 'admin project builder',
+    route: '/projects/{id}',
+    src: '/images/choice-deck/admin-builder.webp',
+    width: 1440,
+    height: 960,
+    alt: 'Choice Deck admin project builder for Atelier Nord — Studio Lighting v2 showing version history pills, customer info, shareable link with copy button, and editable option rows with thumbnails, SKUs, discounts, and totals.',
+    caption:
+      'Livewire-powered builder with version pills (v1 Responded / v2 Sent), one-click cloning, auto-saved customer details, share link copy, reorderable groups/options, and "Allow None" toggles.',
+    featured: false,
+  },
+  {
+    id: 'dashboard',
+    num: '03',
+    label: 'projects dashboard',
+    route: '/projects',
+    src: '/images/choice-deck/admin-projects.webp',
+    width: 1440,
+    height: 771,
+    alt: 'Choice Deck projects dashboard listing Draft, Sent with 2 versions, and Responded projects with sales owner, created date, total amount, and quick status and archive actions.',
+    caption:
+      'Team-wide overview grouping version families, status badges (Draft, Sent, Responded), submitted totals, and quick status transitions without hunting through spreadsheet folders.',
+    featured: false,
+  },
+];
+
+const featuredShot = screenshots[0];
+const secondaryShots = screenshots.slice(1);
+
+const comparisonRows = [
+  {
+    aspect: 'Sending options',
+    excel: 'Email attachments that break on mobile or lose formatting across spreadsheet apps.',
+    deck: 'One unique /s/{token} link. Customers open it in any browser with no account required.',
+  },
+  {
+    aspect: 'Visuals & specs',
+    excel: 'Tiny images pasted into resized cells, cut-off descriptions, manual links.',
+    deck: 'Up to 5 auto-resized 600×600 photos per option with a swipe slider and full-screen lightbox.',
+  },
+  {
+    aspect: 'Customer choices',
+    excel: 'Free-text email replies ("the second lamp, maybe the tall one from row 14?").',
+    deck: 'One selection per group — or an explicit "nothing from this group" opt-out.',
+  },
+  {
+    aspect: 'Revisions',
+    excel: 'quote_FINAL_v3_updated_2.xlsx scattered across threads and desktops.',
+    deck: 'One-click version cloning copies groups, options, and images into v2 while keeping v1 intact.',
+  },
+  {
+    aspect: 'Price & VAT',
+    excel: 'Accidentally edited formulas, mismatched discounts, unclear tax status.',
+    deck: 'Prices stored VAT-exclusive with one shop-wide rate and an immutable snapshot on submit.',
+  },
+  {
+    aspect: 'Feedback',
+    excel: 'Notes buried in reply-all emails detached from the product they refer to.',
+    deck: 'Comments attached to the whole project or a specific option, editable even after submit.',
+  },
+];
+
+const workflowSteps = [
+  {
+    num: '01',
+    title: 'Build from catalog',
+    body: 'Pull reusable products from the shop-wide catalog or add custom items with SKU, quantity, discount, URL, and up to 5 photos.',
+  },
+  {
+    num: '02',
+    title: 'Share one link',
+    body: 'Generate an unguessable 32-character share URL. No customer accounts, no passwords, no file attachments.',
+  },
+  {
+    num: '03',
+    title: 'Pick & comment',
+    body: 'The customer browses photos, chooses one option per group (or opts out), and leaves project- or item-level notes.',
+  },
+  {
+    num: '04',
+    title: 'Snapshot & notify',
+    body: 'Submission locks a permanent copy of the chosen prices and specs, flips status to Responded, and emails the sales team.',
+  },
+];
+
+const capabilities = [
+  {
+    term: 'catalog',
+    body: 'Reusable shop-wide product library. Searching and adding a catalog item copies its details and photos straight into the project.',
+  },
+  {
+    term: 'versioning',
+    body: 'Deep-clone any project into a new version (v2, v3...) including groups, options, and photo records. Previous versions stay auditable.',
+  },
+  {
+    term: 'snapshots',
+    body: 'On submit, selections capture option name, price, discount, quantity, SKU, description, URL, and lead image so later catalog edits never rewrite history.',
+  },
+  {
+    term: 'comments',
+    body: 'Polymorphic notes attached to the project or individual options. Customers can still add or update comments after submitting.',
+  },
+  {
+    term: 'pricing',
+    body: 'Database prices stay VAT-exclusive; a single shop-wide VAT rate applies consistently at display time with automatic discount and quantity totals.',
+  },
+  {
+    term: 'images',
+    body: 'Multi-image uploads (up to 5 per option), reorderable, auto-cropped to 600×600 via GD. Physical files are deleted only when no other row references them.',
+  },
+  {
+    term: 'team',
+    body: 'Any logged-in salesperson can view and edit team projects. New teammate registration is gated behind authenticated sessions.',
+  },
+];
+
+const standingLamps = [
+  {
+    id: 'arc',
+    code: '01',
+    name: 'Arc Floor Lamp',
+    sku: 'LT-FL-204',
+    spec: 'Matte black steel · 195\u00a0cm',
+    priceExVat: 420,
+  },
+  {
+    id: 'tripod',
+    code: '02',
+    name: 'Nordic Tripod',
+    sku: 'LT-FL-118',
+    spec: 'Smoked oak · linen shade',
+    priceExVat: 340,
+  },
+  {
+    id: 'column',
+    code: '03',
+    name: 'Diffuser Column',
+    sku: 'LT-FL-309',
+    spec: 'Brushed brass · dimmable\u00a0LED',
+    priceExVat: 510,
+  },
+];
+
+const deskLamps = [
+  {
+    id: 'cantilever',
+    code: '01',
+    name: 'Cantilever Arm',
+    sku: 'LT-DK-041',
+    spec: 'Anodised aluminium · warm 2700K',
+    priceExVat: 185,
+  },
+  {
+    id: 'dome',
+    code: '02',
+    name: 'Pleated Dome',
+    sku: 'LT-DK-067',
+    spec: 'Ceramic base · brass switch',
+    priceExVat: 215,
+  },
+];
+
+const VAT_RATE = 0.21;
+---
+
+<Base
+  title="choice-deck — Guirioso"
+  description="Case study: replacing fragile Excel quotation option sheets with a shareable web app for curated customer choices, versioning, and immutable snapshots."
+>
+  <article class="wrap page">
+    <p class="back mono">
+      <a href="/projects/"><span aria-hidden="true">$ </span>{t('projects.back')}</a>
+    </p>
+
+    <header class="hero">
+      <p class="command mono"><span aria-hidden="true">$ </span>cat projects/choice-deck.md</p>
+      <h1>choice-deck</h1>
+
+      <p class="meta mono">
+        {tags.map((tag) => <Tag>{tag}</Tag>)}
+      </p>
+
+      <p class="summary">
+        Many product businesses still send quotations as Excel files full of options &mdash; three
+        standing lamps to pick from, two desk lamps, revised twice a week. Choice Deck turns that
+        mess into one clean, shareable web link where customers pick what they want, leave notes,
+        and lock in an unambiguous answer.
+      </p>
+
+      <dl class="facts mono">
+        <div>
+          <dt>stack</dt>
+          <dd>{stack.join(' · ')}</dd>
+        </div>
+        <div>
+          <dt>scope</dt>
+          <dd>Single-shop MVP · Shared-hosting ready · No SPA / no Redis</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section aria-labelledby="screenshots-heading">
+      <SectionHeading id="screenshots-heading" text="screenshots" prefix=">" />
+      <p class="section-lead">
+        Real captures from the running Choice Deck application populated with sample lighting-studio
+        data. Click any screen to inspect it full-size.
+      </p>
+
+      <div class="shots-gallery">
+        <figure class="shot-card shot-featured">
+          <div class="shot-bar mono">
+            <span>
+              <span class="accent">{featuredShot.num}</span> / {featuredShot.label}
+              <span class="shot-route"> &middot; {featuredShot.route}</span>
+            </span>
+            <button
+              type="button"
+              class="shot-zoom mono"
+              data-lightbox-open
+              data-src={featuredShot.src}
+              data-alt={featuredShot.alt}
+              data-title={`${featuredShot.num} / ${featuredShot.label} · ${featuredShot.route}`}
+              data-caption={featuredShot.caption}
+              aria-label={`Open full-size screenshot: ${featuredShot.label}`}
+            >
+              [ zoom ]
+            </button>
+          </div>
+          <button
+            type="button"
+            class="shot-media"
+            data-lightbox-open
+            data-src={featuredShot.src}
+            data-alt={featuredShot.alt}
+            data-title={`${featuredShot.num} / ${featuredShot.label} · ${featuredShot.route}`}
+            data-caption={featuredShot.caption}
+            aria-label={`Enlarge ${featuredShot.label}`}
+          >
+            <img
+              src={featuredShot.src}
+              alt={featuredShot.alt}
+              width={featuredShot.width}
+              height={featuredShot.height}
+              decoding="async"
+            />
+          </button>
+          <figcaption class="shot-caption">{featuredShot.caption}</figcaption>
+        </figure>
+
+        <div class="shots-row">
+          {
+            secondaryShots.map((shot) => (
+              <figure class="shot-card">
+                <div class="shot-bar mono">
+                  <span>
+                    <span class="accent">{shot.num}</span> / {shot.label}
+                    <span class="shot-route"> &middot; {shot.route}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="shot-zoom mono"
+                    data-lightbox-open
+                    data-src={shot.src}
+                    data-alt={shot.alt}
+                    data-title={`${shot.num} / ${shot.label} · ${shot.route}`}
+                    data-caption={shot.caption}
+                    aria-label={`Open full-size screenshot: ${shot.label}`}
+                  >
+                    [ zoom ]
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="shot-media"
+                  data-lightbox-open
+                  data-src={shot.src}
+                  data-alt={shot.alt}
+                  data-title={`${shot.num} / ${shot.label} · ${shot.route}`}
+                  data-caption={shot.caption}
+                  aria-label={`Enlarge ${shot.label}`}
+                >
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+                <figcaption class="shot-caption">{shot.caption}</figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+
+      <dialog class="shot-dialog" data-shot-dialog aria-labelledby="shot-dialog-title">
+        <div class="dialog-head mono">
+          <span id="shot-dialog-title" data-dialog-title></span>
+          <button type="button" class="dialog-close mono" data-dialog-close>[ close ]</button>
+        </div>
+        <div class="dialog-body">
+          <img data-dialog-img src="" alt="" />
+        </div>
+        <p class="dialog-caption" data-dialog-caption></p>
+      </dialog>
+    </section>
+
+    <section class="demo-section" aria-labelledby="preview-heading">
+      <SectionHeading id="preview-heading" text="interactive concept" prefix=">" />
+      <p class="section-lead">
+        A stripped-down lighting showroom example modeled on how Choice Deck works for customers:
+        pick one standing lamp and one desk lamp (or skip a group) and watch the summary update.
+      </p>
+
+      <div class="deck-frame" data-choice-deck-demo data-vat={VAT_RATE}>
+        <div class="deck-topbar mono">
+          <span class="deck-url">
+            <span class="accent">/s/</span>k9x4m2p8&hellip;v7q1
+          </span>
+          <span class="deck-badges">
+            <span class="badge">v2</span>
+            <span class="badge badge-open">awaiting selection</span>
+          </span>
+        </div>
+
+        <div class="deck-body">
+          <div class="deck-project-head">
+            <h2>Studio Lighting Proposal</h2>
+            <p class="mono deck-sub">Prepared for: Atelier Nord &middot; 2 option groups</p>
+          </div>
+
+          <fieldset class="option-group">
+            <legend class="mono">
+              <span class="accent">01</span> / Standing lamps
+              <span class="legend-hint">(choose one)</span>
+            </legend>
+            <div class="option-grid">
+              {
+                standingLamps.map((lamp, idx) => (
+                  <label class="option-card">
+                    <input
+                      type="radio"
+                      name="standing-lamp"
+                      value={lamp.id}
+                      data-price={lamp.priceExVat}
+                      data-label={lamp.name}
+                      checked={idx === 0}
+                    />
+                    <span class="card-media" aria-hidden="true">
+                      {lamp.id === 'arc' && (
+                        <svg viewBox="0 0 80 80" width="72" height="72" fill="none">
+                          <path d="M22 68H50" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                          <path d="M28 68V30C28 19 36 14 46 14C55 14 60 19 60 27" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                          <path d="M51 28H69L65 36H55L51 28Z" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                        </svg>
+                      )}
+                      {lamp.id === 'tripod' && (
+                        <svg viewBox="0 0 80 80" width="72" height="72" fill="none">
+                          <path d="M40 31L26 68M40 31L54 68M40 31V68" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                          <path d="M27 31H53L48 16H32L27 31Z" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                        </svg>
+                      )}
+                      {lamp.id === 'column' && (
+                        <svg viewBox="0 0 80 80" width="72" height="72" fill="none">
+                          <rect x="28" y="64" width="24" height="4" rx="1" stroke="currentColor" stroke-width="1.8" />
+                          <rect x="35" y="14" width="10" height="50" rx="5" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" />
+                          <line x1="40" y1="22" x2="40" y2="56" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" />
+                        </svg>
+                      )}
+                    </span>
+                    <span class="card-title">{lamp.name}</span>
+                    <span class="card-spec mono">
+                      {lamp.sku} &middot; {lamp.spec}
+                    </span>
+                    <span class="card-price mono">
+                      &euro;{lamp.priceExVat.toFixed(0)} <small>ex. VAT</small>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <label class="optout mono">
+              <input
+                type="radio"
+                name="standing-lamp"
+                value="none"
+                data-price="0"
+                data-label="Nothing from this group"
+              />
+              <span>Nothing from this group</span>
+            </label>
+          </fieldset>
+
+          <fieldset class="option-group">
+            <legend class="mono">
+              <span class="accent">02</span> / Desk lamps
+              <span class="legend-hint">(choose one)</span>
+            </legend>
+            <div class="option-grid option-grid-2">
+              {
+                deskLamps.map((lamp, idx) => (
+                  <label class="option-card">
+                    <input
+                      type="radio"
+                      name="desk-lamp"
+                      value={lamp.id}
+                      data-price={lamp.priceExVat}
+                      data-label={lamp.name}
+                      checked={idx === 0}
+                    />
+                    <span class="card-media" aria-hidden="true">
+                      {lamp.id === 'cantilever' && (
+                        <svg viewBox="0 0 80 80" width="72" height="72" fill="none">
+                          <path d="M18 66H44" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                          <path d="M26 66L34 40L56 26" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                          <path d="M51 24L65 20L61 32L51 24Z" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                        </svg>
+                      )}
+                      {lamp.id === 'dome' && (
+                        <svg viewBox="0 0 80 80" width="72" height="72" fill="none">
+                          <path d="M24 66H56" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                          <path d="M35 66V44C35 41 37 39 40 39C43 39 45 41 45 44V66" stroke="currentColor" stroke-width="1.8" />
+                          <path d="M20 42C20 26 29 18 40 18C51 18 60 26 60 42H20Z" fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                        </svg>
+                      )}
+                    </span>
+                    <span class="card-title">{lamp.name}</span>
+                    <span class="card-spec mono">
+                      {lamp.sku} &middot; {lamp.spec}
+                    </span>
+                    <span class="card-price mono">
+                      &euro;{lamp.priceExVat.toFixed(0)} <small>ex. VAT</small>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+            <label class="optout mono">
+              <input
+                type="radio"
+                name="desk-lamp"
+                value="none"
+                data-price="0"
+                data-label="Nothing from this group"
+              />
+              <span>Nothing from this group</span>
+            </label>
+          </fieldset>
+
+          <div class="deck-summary mono" aria-live="polite">
+            <div class="summary-selection">
+              <span class="accent">selected:</span>
+              <span data-summary-items>Arc Floor Lamp + Cantilever Arm</span>
+            </div>
+            <div class="summary-totals">
+              <span data-total-ex>&euro;605 ex. VAT</span>
+              <span class="total-inc" data-total-inc>&euro;732.05 inc. 21% VAT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="demo-note mono">
+        Interactive static preview of the lighting showroom scenario &mdash; no backend, no data
+        sent.
+      </p>
+    </section>
+
+    <section aria-labelledby="problem-heading">
+      <SectionHeading id="problem-heading" text="why excel breaks" prefix=">" />
+      <p class="section-lead">
+        Spreadsheets are great for internal math and terrible as a customer-facing decision tool.
+        The moment you add photos, alternatives, and a second round of changes, the workflow starts
+        leaking time and trust.
+      </p>
+
+      <div tabindex="0" role="region" aria-labelledby="comparison-caption" class="table-wrapper">
+        <table class="comparison">
+          <caption id="comparison-caption" class="sr-only">
+            Comparison between preparing quotation options in Excel versus Choice Deck
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Workflow step</th>
+              <th scope="col">Excel spreadsheets</th>
+              <th scope="col">Choice Deck</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row" class="mono">
+                    {row.aspect}
+                  </th>
+                  <td class="col-excel">{row.excel}</td>
+                  <td class="col-deck">{row.deck}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="workflow-heading">
+      <SectionHeading id="workflow-heading" text="workflow" prefix=">" />
+      <ol class="steps-grid">
+        {
+          workflowSteps.map((step) => (
+            <li class="step-card">
+              <span class="step-num mono">{step.num}</span>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="capabilities-heading">
+      <SectionHeading id="capabilities-heading" text="what's inside" prefix=">" />
+      <dl class="caps">
+        {
+          capabilities.map((item) => (
+            <div>
+              <dt class="mono">{item.term}</dt>
+              <dd>{item.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section aria-labelledby="process-heading">
+      <SectionHeading id="process-heading" text="process" prefix=">" />
+      <div class="text">
+        <p>
+          Choice Deck didn&apos;t start with a feature list or a template. It came out of sitting
+          down with the people who actually build and send these Excel sheets every day &mdash;
+          understanding how they work, why they do it that way, and where the real friction sits.
+        </p>
+        <p>
+          Every feature in the app is the result of a direct conversation. Just as importantly,
+          unwanted extras were deliberately left out so daily use stays fast, obvious, and free of
+          new friction for the team.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="arch-heading">
+      <SectionHeading id="arch-heading" text="built without hype" prefix=">" />
+      <div class="text">
+        <p>
+          The boring stack is a direct result of client needs, not a personal preference. Choice
+          Deck is a server-rendered Laravel 12 + Livewire 3 + Alpine.js app with Tailwind CSS 3 and
+          MySQL 8. No SPA framework, no Redis, no WebSockets, no Node.js runtime on the server, and
+          direct <code>public/uploads/</code> image storage &mdash; so it runs on very cheap shared
+          hosting, the same kind that already holds your normal website.
+        </p>
+
+        <div class="model-box mono" aria-label="Core data model">
+          <p><span class="accent">data model</span></p>
+          <p>Project &rarr; Group &rarr; Option &rarr; OptionImage <span class="dim">(max 5)</span></p>
+          <p>&nbsp;&nbsp;&boxur;&HorizontalLine; version family <span class="dim">(parent_id, version)</span></p>
+          <p>&nbsp;&nbsp;&boxur;&HorizontalLine; Selection <span class="dim">(immutable snapshot on submit)</span></p>
+          <p>&nbsp;&nbsp;&boxur;&HorizontalLine; Comment <span class="dim">(polymorphic: Project | Option)</span></p>
+          <p>CatalogProduct &rarr; CatalogProductImage <span class="dim">(reusable library)</span></p>
+        </div>
+
+        <p>
+          That trade-off fits the real problem: small sales teams need something fast to build,
+          cheap to host without extra cloud bills or ops work, and reliable for years &mdash; not a
+          distributed system to manage lamp quotes.
+        </p>
+      </div>
+    </section>
+
+    <section class="cta-block" aria-labelledby="cta-heading">
+      <h2 id="cta-heading">Still running client options out of Excel?</h2>
+      <p>
+        If your team sends quotes with alternatives and keeps losing track of versions, photos, or
+        final choices, a small tailored tool like this can pay for itself quickly.
+      </p>
+      <p class="cta-actions mono">
+        <a class="cta" href="/#contact">
+          <span aria-hidden="true">[ </span>{t('hero.cta')}<span aria-hidden="true"> ]</span>
+        </a>
+        <a class="secondary" href="/projects/">
+          <span aria-hidden="true">&gt; </span>all projects
+        </a>
+      </p>
+    </section>
+  </article>
+</Base>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-shot-dialog]');
+  if (dialog) {
+    const imgEl = dialog.querySelector<HTMLImageElement>('[data-dialog-img]');
+    const titleEl = dialog.querySelector<HTMLElement>('[data-dialog-title]');
+    const captionEl = dialog.querySelector<HTMLElement>('[data-dialog-caption]');
+    const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-dialog-close]');
+
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!imgEl || !titleEl || !captionEl) return;
+        imgEl.src = btn.dataset.src ?? '';
+        imgEl.alt = btn.dataset.alt ?? '';
+        titleEl.textContent = btn.dataset.title ?? '';
+        captionEl.textContent = btn.dataset.caption ?? '';
+        dialog.showModal();
+      });
+    });
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (imgEl) imgEl.removeAttribute('src');
+    });
+  }
+
+  const demo = document.querySelector<HTMLElement>('[data-choice-deck-demo]');
+  if (demo) {
+    const vatRate = Number(demo.dataset.vat ?? 0.21);
+    const itemsEl = demo.querySelector<HTMLElement>('[data-summary-items]');
+    const exEl = demo.querySelector<HTMLElement>('[data-total-ex]');
+    const incEl = demo.querySelector<HTMLElement>('[data-total-inc]');
+
+    const update = () => {
+      const checked = Array.from(
+        demo.querySelectorAll<HTMLInputElement>('input[type="radio"]:checked'),
+      );
+      const selectedLabels = checked
+        .filter((input) => input.value !== 'none')
+        .map((input) => input.dataset.label ?? '');
+      const totalEx = checked.reduce((sum, input) => sum + Number(input.dataset.price ?? 0), 0);
+      const totalInc = totalEx * (1 + vatRate);
+
+      if (itemsEl) {
+        itemsEl.textContent = selectedLabels.length > 0 ? selectedLabels.join(' + ') : 'None selected';
+      }
+      if (exEl) exEl.textContent = `€${totalEx.toFixed(0)} ex. VAT`;
+      if (incEl) incEl.textContent = `€${totalInc.toFixed(2)} inc. ${Math.round(vatRate * 100)}% VAT`;
+    };
+
+    demo.addEventListener('change', update);
+    update();
+  }
+</script>
+
+<style>
+  .page {
+    padding-top: clamp(3rem, 9vw, 5rem);
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .back {
+    font-size: var(--text-small);
+  }
+
+  .back a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .back a:hover {
+    color: var(--text);
+  }
+
+  .back span,
+  .command span,
+  .accent {
+    color: var(--accent);
+  }
+
+  .hero {
+    margin-top: 1.5rem;
+  }
+
+  .command {
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  h1 {
+    margin-top: 0.75rem;
+    font-size: clamp(2.1rem, 7vw, 3.25rem);
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .summary {
+    max-width: var(--col-text);
+    margin-top: 1.5rem;
+    font-size: clamp(1.1rem, 2.5vw, 1.25rem);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.5rem;
+    max-width: var(--col-text);
+    margin: 1.5rem 0 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border);
+    font-size: var(--text-small);
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem 1rem;
+  }
+
+  .facts dt {
+    color: var(--accent);
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  @media (min-width: 34rem) {
+    .facts div {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+  }
+
+  section {
+    padding-top: clamp(3rem, 8vw, 4.75rem);
+    scroll-margin-top: 1rem;
+  }
+
+  .section-lead {
+    max-width: var(--col-text);
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+  }
+
+  /* Real application screenshots */
+  .shots-gallery {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .shots-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .shot-card {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    margin: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .shot-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-block-end: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+    font-size: var(--text-meta);
+    color: var(--text);
+  }
+
+  .shot-route {
+    color: var(--muted);
+  }
+
+  .shot-zoom {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .shot-zoom:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .shot-media {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-block-end: 1px solid var(--border);
+    background: var(--bg);
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+
+  .shot-media img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    transition: transform 200ms ease;
+  }
+
+  .shot-media:hover img {
+    transform: scale(1.012);
+  }
+
+  .shot-caption {
+    padding: 0.85rem 1rem;
+    color: var(--muted);
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+
+  .shot-dialog {
+    inline-size: min(92vw, 72rem);
+    max-inline-size: 100%;
+    max-block-size: 92dvh;
+    padding: 0;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    color: var(--text);
+    overflow: auto;
+  }
+
+  .shot-dialog::backdrop {
+    background: rgba(18, 12, 8, 0.82);
+  }
+
+  .dialog-head {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid var(--border);
+    background: var(--surface);
+    font-size: var(--text-meta);
+  }
+
+  .dialog-close {
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--accent);
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .dialog-close:hover {
+    border-color: var(--accent);
+  }
+
+  .dialog-body {
+    padding: 0.75rem;
+    background: var(--bg);
+  }
+
+  .dialog-body img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    border: 1px solid var(--border);
+  }
+
+  .dialog-caption {
+    padding: 0 1rem 1rem;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  /* Interactive mockup */
+  .deck-frame {
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .deck-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem 1.1rem;
+    border-block-end: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 55%, var(--surface));
+    font-size: var(--text-meta);
+    color: var(--muted);
+  }
+
+  .deck-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .badge {
+    padding: 0.12rem 0.45rem;
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text);
+  }
+
+  .badge-open {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .deck-body {
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+  }
+
+  .deck-project-head h2 {
+    font-size: 1.35rem;
+  }
+
+  .deck-sub {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .option-group {
+    margin: 1.75rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .option-group legend {
+    margin-bottom: 0.85rem;
+    font-size: var(--text-small);
+    color: var(--text);
+  }
+
+  .legend-hint {
+    margin-inline-start: 0.4rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    gap: 0.85rem;
+  }
+
+  .option-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+
+  .option-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0.35rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .option-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+
+  .option-card input {
+    position: absolute;
+    inset-block-start: 0.85rem;
+    inset-inline-end: 0.85rem;
+    accent-color: var(--accent);
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  .option-card:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .card-media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 0.4rem;
+    background: color-mix(in srgb, var(--surface) 60%, var(--bg));
+    color: var(--text);
+  }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .card-spec {
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  .card-price {
+    margin-top: 0.35rem;
+    padding-top: 0.45rem;
+    border-block-start: 1px solid var(--border);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .card-price small {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .optout {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+    cursor: pointer;
+  }
+
+  .optout input {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .optout:has(input:checked) {
+    color: var(--text);
+  }
+
+  .deck-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.75rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+    font-size: var(--text-small);
+  }
+
+  .summary-selection {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6ch;
+  }
+
+  .summary-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+  }
+
+  .total-inc {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .demo-note {
+    margin-top: 0.7rem;
+    color: var(--muted);
+    font-size: var(--text-meta);
+  }
+
+  /* Responsive comparison table */
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+    border: 1px solid var(--border);
+  }
+
+  .comparison {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-small);
+    line-height: 1.55;
+  }
+
+  .comparison thead th {
+    padding: 0.75rem 1rem;
+    text-align: start;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--surface);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .comparison tbody th,
+  .comparison tbody td {
+    padding: 0.9rem 1rem;
+    vertical-align: top;
+    text-align: start;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .comparison tbody tr:last-child th,
+  .comparison tbody tr:last-child td {
+    border-block-end: 0;
+  }
+
+  .comparison tbody th {
+    inline-size: 12rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .col-excel {
+    color: var(--muted);
+  }
+
+  .col-deck {
+    color: var(--text);
+  }
+
+  @container (inline-size < 40rem) {
+    .comparison,
+    .comparison thead,
+    .comparison tbody,
+    .comparison tr,
+    .comparison th,
+    .comparison td {
+      display: block;
+    }
+
+    .comparison thead {
+      display: none;
+    }
+
+    .comparison tbody tr {
+      border-block-end: 1px solid var(--border);
+    }
+
+    .comparison tbody tr:last-child {
+      border-block-end: 0;
+    }
+
+    .comparison tbody th {
+      inline-size: auto;
+      padding-block-end: 0.35rem;
+      background: var(--surface);
+      border-block-end: 0;
+    }
+
+    .comparison tbody td {
+      border-block-end: 0;
+      padding-block: 0.35rem 0.65rem;
+    }
+
+    .col-excel::before {
+      content: 'Excel: ';
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      color: var(--muted);
+    }
+
+    .col-deck::before {
+      content: 'Choice Deck: ';
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      color: var(--accent);
+    }
+  }
+
+  /* Workflow steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.5rem 1.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step-card {
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .step-num {
+    display: inline-block;
+    color: var(--accent);
+    font-size: var(--text-meta);
+    margin-bottom: 0.5rem;
+  }
+
+  .step-card h3 {
+    font-size: 1.15rem;
+  }
+
+  .step-card p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--text-small);
+  }
+
+  /* Capabilities definition list (matches about.astro) */
+  .caps {
+    max-width: var(--col-text);
+    margin: 0;
+  }
+
+  .caps div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+    padding-block: 0.8rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .caps div:last-child {
+    border-block-end: 1px solid var(--border);
+  }
+
+  .caps dt {
+    color: var(--text);
+    font-size: var(--text-small);
+    padding-top: 0.15rem;
+  }
+
+  .caps dd {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  @media (min-width: 36rem) {
+    .caps div {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  /* Architecture prose */
+  .text {
+    max-width: var(--col-text);
+  }
+
+  .text > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .text p {
+    color: var(--muted);
+  }
+
+  .text code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .model-box {
+    padding: 1rem 1.15rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: var(--text-small);
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  .model-box p {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .model-box .dim {
+    color: var(--muted);
+  }
+
+  /* CTA block */
+  .cta-block {
+    max-width: var(--col-text);
+    margin-top: clamp(3rem, 8vw, 4.75rem);
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .cta-block h2 {
+    font-size: 1.45rem;
+  }
+
+  .cta-block p {
+    margin-top: 0.75rem;
+    color: var(--muted);
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.35rem;
+  }
+
+  .cta {
+    display: inline-block;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .cta span,
+  .secondary span {
+    color: var(--accent);
+  }
+
+  .cta:hover {
+    background: var(--bg);
+  }
+
+  .secondary {
+    color: var(--muted);
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+
+  .secondary:hover {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+</style>

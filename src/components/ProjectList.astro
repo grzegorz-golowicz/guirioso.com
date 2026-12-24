@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Tag from './Tag.astro';
-import { isoDate } from '../lib/dates';
 import { localizePath, useTranslations, type Lang } from '../i18n';
 
 interface Props {
@@ -21,9 +20,6 @@ const t = useTranslations(lang);
       <ul>
         {projects.map((project) => (
           <li class="row">
-            <time class="mono" datetime={isoDate(project.data.date)}>
-              {isoDate(project.data.date)}
-            </time>
             <a class="name mono" href={localizePath(lang, `/projects/${project.id}/`)}>
               {project.data.title}
             </a>
@@ -66,11 +62,6 @@ const t = useTranslations(lang);
     border-bottom: 1px solid var(--border);
   }
 
-  time {
-    color: var(--muted);
-    font-size: var(--text-meta);
-  }
-
   .name {
     font-weight: 500;
     overflow-wrap: anywhere;
@@ -89,7 +80,7 @@ const t = useTranslations(lang);
 
   @media (min-width: 52rem) {
     .row {
-      grid-template-columns: 7rem minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: baseline;
     }
 
@@ -98,7 +89,7 @@ const t = useTranslations(lang);
     }
 
     .summary {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
     }
   }
 </style>
