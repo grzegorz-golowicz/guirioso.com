@@ -3,7 +3,6 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Prose from '../../components/Prose.astro';
 import Tag from '../../components/Tag.astro';
-import { isoDate } from '../../lib/dates';
 import { getProjects } from '../../lib/projects';
 import { useTranslations } from '../../i18n';
 import { site } from '../../config';
@@ -11,11 +10,13 @@ import { site } from '../../config';
 export async function getStaticPaths() {
   if (!site.showProjects) return [];
   const projects = await getProjects();
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+  return projects
+    .filter((project) => project.id !== 'choice-deck')
+    .map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
 
 const { project } = Astro.props;
-const { title, date, summary, tags, stack, cover, links, placeholder } = project.data;
+const { title, summary, tags, stack, cover, links, placeholder } = project.data;
 const { Content } = await render(project);
 const t = useTranslations();
 ---
@@ -29,7 +30,6 @@ const t = useTranslations();
     <h1>{title}</h1>
 
     <p class="meta mono">
-      <time datetime={isoDate(date)}>{isoDate(date)}</time>
       {placeholder && <Tag>{t('projects.placeholder')}</Tag>}
       {tags.map((tag) => <Tag>{tag}</Tag>)}
     </p>

@@ -15,7 +15,7 @@ export const site = {
   hostingProvider: 'GitHub Pages (GitHub, Inc., USA)',
   emailProvider: 'Cloudflare Email Routing (forwarding) and Gmail (Google)',
   // false hides the projects section, nav link and /projects/ pages until there are real ones.
-  showProjects: false,
+  showProjects: true,
   activity: 'Software architecture, AI and automation consulting',
 };
 

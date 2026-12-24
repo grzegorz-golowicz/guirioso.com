@@ -1,8 +1,8 @@
 import { getCollection } from 'astro:content';
 
-/** All projects: featured first, then newest first. */
+/** All published projects: featured first, then newest first. */
 export async function getProjects() {
-  const projects = await getCollection('projects');
+  const projects = await getCollection('projects', ({ data }) => !data.placeholder);
   return projects.sort(
     (a, b) =>
       Number(b.data.featured) - Number(a.data.featured) ||
